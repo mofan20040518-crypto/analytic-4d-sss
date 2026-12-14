@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0 KB LUT Analytic Subsurface Scattering — Visual &amp; Benchmark Showcase</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-card: #0e1626;
+      --bg-elev: #141f35;
+      --border: #22304b;
+      --border-hi: #33486e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 50% -10%, rgba(16, 185, 129, 0.10), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(56, 189, 248, 0.08), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--text); }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 999px; background: var(--emerald);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 13.5px; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .lang-btn {
+      background: var(--bg-elev); color: var(--text); border: 1px solid var(--border-hi);
+      border-radius: 8px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 48px 0; border-bottom: 1px solid rgba(34, 48, 75, 0.55); scroll-margin-top: 68px; }
+    section:last-of-type { border-bottom: none; }
+
+    .hero { padding: 56px 0 42px; text-align: center; }
+    .pill-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .pill {
+      font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 5px 12px;
+      border-radius: 999px; border: 1px solid var(--border-hi); background: var(--bg-card); color: #cbd5e1;
+    }
+    .pill.em { border-color: rgba(16, 185, 129, 0.5); background: var(--emerald-soft); color: #6ee7b7; }
+    h1 {
+      font-size: clamp(28px, 4.2vw, 46px); line-height: 1.15; margin: 0 auto 16px;
+      max-width: 900px; letter-spacing: -0.025em; font-weight: 800;
+    }
+    .hero-sub { max-width: 760px; margin: 0 auto 24px; color: var(--muted); font-size: 16.5px; }
+    .author-line {
+      font-size: 14px; color: #cbd5e1; margin-bottom: 26px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
+    }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 34px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px;
+      font-size: 14px; font-weight: 600; border: 1px solid var(--border-hi); background: var(--bg-elev);
+      color: var(--text); cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cyan); text-decoration: none; transform: translateY(-1px); }
+    .btn.primary { background: var(--emerald); border-color: var(--emerald); color: #04130d; }
+    .btn.primary:hover { background: #34d399; border-color: #34d399; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; text-align: left; }
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; min-width: 0;
+    }
+    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-family: var(--mono); font-size: 28px; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .kpi-val.em { color: var(--emerald); }
+    .kpi-val.cy { color: var(--cyan); }
+    .kpi-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    .sec-head { margin-bottom: 24px; }
+    .sec-kicker {
+      font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--emerald);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+    }
+    h2 { margin: 0 0 8px; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.015em; }
+    .sec-desc { margin: 0; color: var(--muted); max-width: 820px; font-size: 15px; }
+
+    .panel {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+      min-width: 0; max-width: 100%;
+    }
+    .control-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .tab-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: var(--bg-elev); color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--emerald-soft); color: #6ee7b7; border-color: var(--emerald); }
+    .sub-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .sub-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-right: 4px; }
+    .chip-btn {
+      background: #0b1120; color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 11px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .chip-btn.active { border-color: var(--cyan); color: #7dd3fc; background: rgba(56, 189, 248, 0.12); }
+
+    .slider-stage-wrap {
+      display: flex; justify-content: center; background: #050810; border-radius: 12px;
+      border: 1px solid var(--border); padding: 12px;
+    }
+    .ba-container {
+      position: relative; width: 100%; max-width: 1040px; aspect-ratio: 16 / 9;
+      overflow: hidden; border-radius: 10px; user-select: none; touch-action: none;
+      cursor: ew-resize; background: #000;
+    }
+    .ba-container.square { max-width: 680px; aspect-ratio: 1 / 1; }
+    .ba-container.ratio43 { max-width: 780px; aspect-ratio: 4 / 3; }
+    .ba-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block;
+    }
+    .ba-left-wrap { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 50% 0 0); }
+    .ba-divider {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.8); pointer-events: none; z-index: 5;
+    }
+    .ba-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 42px; height: 42px; border-radius: 999px;
+      background: rgba(7, 11, 20, 0.9); border: 2px solid #fff; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 14px; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.65); pointer-events: none; z-index: 6;
+    }
+    .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: ew-resize; z-index: 8; }
+    .ba-caption-bar {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center;
+      margin-top: 14px; padding: 12px 16px; background: var(--bg-elev); border-radius: 10px;
+      border: 1px solid var(--border); font-size: 13px;
+    }
+    .cap-left { color: #fda4af; font-weight: 600; }
+    .cap-mid { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: center; }
+    .cap-right { color: #6ee7b7; font-weight: 600; text-align: right; }
+    .scene-note {
+      margin-top: 12px; font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+
+    .video-shell { background: #04070e; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .video-player { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; border: 0; }
+    .video-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 18px; background: var(--bg-card); border-top: 1px solid var(--border);
+    }
+
+    .fig-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 20px; min-width: 0;
+    }
+    .fig-card img {
+      width: 100%; height: auto; border-radius: 10px; display: block; cursor: zoom-in;
+      border: 1px solid rgba(51, 72, 110, 0.5);
+    }
+    .fig-meta {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      margin-top: 12px; font-size: 13.5px; color: var(--muted);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    td.num { font-family: var(--mono); }
+    tr.hi { background: rgba(16, 185, 129, 0.09); }
+    tr.hi td { color: #d1fae5; font-weight: 600; }
+    .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+
+    .notice-box {
+      background: rgba(56, 189, 248, 0.07); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px; padding: 16px 20px; font-size: 14px; color: #cbd5e1;
+    }
+    .notice-box strong { color: #f8fafc; }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(4, 7, 14, 0.94);
+      display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+
+    footer { padding: 36px 0 54px; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+    @media (max-width: 920px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .ba-caption-bar { grid-template-columns: 1fr; text-align: left; }
+      .cap-right, .cap-mid { text-align: left; }
+    }
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .nav-links a { display: none; }
+      .container { padding: 0 16px; }
+      .topbar-inner { padding: 10px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Analytic SSS · 0 KB LUT</span>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#compare" data-i18n="nav_compare">Pixel Inspector</a>
+      <a href="#video" data-i18n="nav_video">Showcase Video</a>
+      <a href="#telemetry" data-i18n="nav_telemetry">4K Telemetry &amp; Curves</a>
+      <a href="#summary" data-i18n="nav_summary">Verified Results</a>
+      <button id="langToggle" class="lang-btn" type="button" data-qa="lang-toggle">中文</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="pill-row">
+      <span class="pill em">0 KB LUT VRAM</span>
+      <span class="pill">Zero Neural Network</span>
+      <span class="pill">Real-Time 4K + Offline PBRT-v4</span>
+      <span class="pill">Formally Verified Stability</span>
+    </div>
+    <h1 data-i18n="hero_title">Closed-Form Analytic Subsurface Scattering with 0 KB Lookup Table Memory</h1>
+    <p class="hero-sub" data-i18n="hero_sub">
+      Memoryless, noise-free subsurface scattering verified across both real-time native 4K Sponza (48 heterogeneous statues at 363 FPS) and unmodified offline C++20 PBRT-v4 benchmarks (up to 9.39x equal-RMSE speedup).
+    </p>
+    <div class="author-line">
+      <span id="authorDisplay">Mofan</span>
+      <span>·</span>
+      <span><span data-i18n="contact_lbl">Technical Inquiries &amp; Evaluation:</span> <a id="emailLink" href="mailto:mofan20040518@gmail.com"><code id="emailText">mofan20040518@gmail.com</code></a></span>
+    </div>
+    <div class="cta-row">
+      <a href="#compare" class="btn primary" data-i18n="cta_slider">Inspect Lossless Sliders</a>
+      <a href="#telemetry" class="btn" data-i18n="cta_charts">View 4K Performance &amp; Pareto</a>
+      <a href="data/sponza_48statues_4k_frametime.csv" download class="btn" data-i18n="cta_csv">Download Raw Frame-Time CSV</a>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpi1_l">Lookup Table VRAM</div>
+        <div class="kpi-val em">0 KB</div>
+        <div class="kpi-sub" data-i18n="kpi1_s">Zero lookup textures and zero screen-space blur render targets (+64 MB RT eliminated).</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpi2_l">Real-Time 4K · 48 Statues</div>
+        <div class="kpi-val">363.1 FPS</div>
+        <div class="kpi-sub" data-i18n="kpi2_s">2.75 ms total frame on RTX 4090 Laptop. 1.75x vs 2-Pass SSSS, 4.49x vs RW 64-spp.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpi3_l">Offline PBRT-v4 Speedup</div>
+        <div class="kpi-val cy">9.39x</div>
+        <div class="kpi-sub" data-i18n="kpi3_s">Equal-RMSE vs VolPath RW (4.85s vs 45.5s). 2.33x Dragon &amp; 3.35x Blind Bunny equal-sample.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpi4_l">Numerical Guarantees</div>
+        <div class="kpi-val">Zero NaN</div>
+        <div class="kpi-sub" data-i18n="kpi4_s">Interval-arithmetic verified strictly pole-free, non-negative, and energy-conserving.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE LOSSLESS PIXEL INSPECTOR -->
+  <section id="compare">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="s1_kicker">01 · LOSSLESS PIXEL VERIFICATION</div>
+      <h2 data-i18n="s1_title">Interactive Lossless Image Comparison Sliders</h2>
+      <p class="sec-desc" data-i18n="s1_desc">
+        Drag the handle directly over lossless PNG renders—no video codec compression. Compare Real-Time 4K Sponza (48 statues), PBRT-v4 Jade Dragon (including 400% horn zoom &amp; NVIDIA FLIP), and Blind Emerald Bunny.
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="control-bar">
+        <div class="tab-group" role="tablist" aria-label="Scene selector">
+          <button class="tab-btn active" type="button" data-scene="sponza" data-qa="tab-sponza" data-i18n="tab_sponza">Real-Time 4K · Sponza 48 Statues</button>
+          <button class="tab-btn" type="button" data-scene="dragon" data-qa="tab-dragon" data-i18n="tab_dragon">PBRT-v4 · Jade Dragon (5s)</button>
+          <button class="tab-btn" type="button" data-scene="bunny" data-qa="tab-bunny" data-i18n="tab_bunny">PBRT-v4 · Blind Emerald Bunny (3s)</button>
+        </div>
+        <div class="tab-group" id="viewModeGroup" aria-label="View mode"></div>
+      </div>
+
+      <div class="sub-controls" id="baselineGroup" aria-label="Left baseline selector"></div>
+
+      <div class="slider-stage-wrap">
+        <div class="ba-container" id="baContainer">
+          <img id="imgRight" class="ba-img" src="assets/sponza48_hero_4d.png" alt="Ours 0 KB Analytic SSS" />
+          <div class="ba-left-wrap" id="baLeftWrap">
+            <img id="imgLeft" class="ba-img" src="assets/sponza48_hero_ssss.png" alt="Baseline Comparison" />
+          </div>
+          <div class="ba-divider" id="baDivider"></div>
+          <div class="ba-knob" id="baKnob">&lt;|&gt;</div>
+          <input id="baRange" class="ba-range" type="range" min="0" max="100" value="50" aria-label="Comparison slider position" />
+        </div>
+      </div>
+
+      <div class="ba-caption-bar">
+        <div class="cap-left" id="capLeft">LEFT · 2-Pass Screen-Space SSSS (207.8 FPS · +64 MB RT · Halo Blur)</div>
+        <div class="cap-mid" id="capMid">50%</div>
+        <div class="cap-right" id="capRight">RIGHT · Ours 0 KB Analytic SSS (363.1 FPS · 0 KB · Crisp Backlit Glow)</div>
+      </div>
+      <div class="scene-note">
+        <span id="sceneNote">Native 3840x2160 render (48 heterogeneous statues, identical camera &amp; lighting).</span>
+        <span><strong data-i18n="drag_tip">Tip:</strong> <span data-i18n="drag_tip_desc">Drag horizontally anywhere on the image.</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO SHOWCASE -->
+  <section id="video">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="s2_kicker">02 · REAL-TIME + OFFLINE VISUAL SHOWCASE</div>
+      <h2 data-i18n="s2_title">Dual-Track 1080p60 Preview &amp; 4K60 Stream</h2>
+      <p class="sec-desc" data-i18n="s2_desc">
+        Part 1 (0:00–0:10): Native 4K Sponza with 48 heterogeneous translucent statues. Part 2 (0:10–0:32): Unmodified C++20 PBRT-v4 progressive equal-time race, 400% horn magnification, and NVIDIA FLIP error map.
+      </p>
+    </div>
+
+    <div class="video-shell">
+      <div id="videoStage">
+        <video id="localVideo" class="video-player" controls playsinline preload="metadata" poster="assets/sponza48_gallery_4d.png">
+          <source src="assets/showcase_dualtrack_32s_1080p60.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="video-toolbar">
+        <div class="tab-group">
+          <button class="chip-btn active" type="button" data-vsrc="local" data-qa="vsrc-local" data-i18n="v_local">Built-In 1080p60 Preview</button>
+          <button class="chip-btn" type="button" data-vsrc="youtube" data-qa="vsrc-yt">YouTube 4K60</button>
+          <button class="chip-btn" type="button" data-vsrc="bilibili" data-qa="vsrc-bili">Bilibili 4K60</button>
+        </div>
+        <span id="videoStatusNote" style="font-size:12.5px; color:var(--muted);">
+          1080p60 H.264 preview embedded directly; 4K60 host streams plug into SITE_CONFIG.
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELEMETRY & PARETO CHARTS -->
+  <section id="telemetry">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="s3_kicker">03 · HARDWARE PERFORMANCE &amp; CONVERGENCE</div>
+      <h2 data-i18n="s3_title">4K Frame-Time Telemetry &amp; PBRT-v4 Convergence Curves</h2>
+      <p class="sec-desc" data-i18n="s3_desc">
+        Click any figure to inspect full resolution. Raw per-frame GPU frame-time logs across all 5 real-time modes are available for independent review.
+      </p>
+    </div>
+
+    <div class="fig-card">
+      <img src="assets/sponza_48statues_4k_telemetry_chart.png" alt="Sponza 48-Statue Native 4K Frame-Time Telemetry" data-zoom="true" />
+      <div class="fig-meta">
+        <span data-i18n="fig1_cap">Figure 1: Native 3840x2160 Sponza + 48 translucent statues on RTX 4090 Laptop GPU (uncapped). Flat 2.75 ms average (363.1 FPS, 265.3 1% Low) with 0 KB extra SSS VRAM.</span>
+        <a href="data/sponza_48statues_4k_frametime.csv" download data-i18n="dl_csv">Download Raw Frame-Time CSV &darr;</a>
+      </div>
+    </div>
+
+    <div class="fig-card">
+      <img src="assets/pbrt4_pareto_frontier.png" alt="PBRT-v4 Convergence Curve and Blind Scene Speedup" data-zoom="true" />
+      <div class="fig-meta">
+        <span data-i18n="fig2_cap">Figure 2: Unmodified C++20 PBRT-v4 error-time convergence (Jade Dragon 640x640 vs 1024-spp GT) and zero-edit blind generalization (Emerald Bunny 448x448).</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERIFIED RESULTS & GUARANTEES -->
+  <section id="summary">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="s4_kicker">04 · CROSS-ENGINE RESULTS &amp; PROPERTIES</div>
+      <h2 data-i18n="s4_title">Verified Benchmarks &amp; Numerical Guarantees</h2>
+      <p class="sec-desc" data-i18n="s4_desc">
+        Consistent speedup and zero-LUT memory footprint across both real-time raster pipelines and offline path tracers.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3 style="margin:0 0 12px; font-size:17px;" data-i18n="prop_h">Core Properties</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th data-i18n="th_prop">Property</th><th data-i18n="th_val">Verified Result</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hi"><td>Lookup Table Memory</td><td class="num">0 KB (Zero LUT / Zero Blur RT)</td></tr>
+              <tr><td>Neural Network / Weights</td><td class="num">None (Pure Closed-Form)</td></tr>
+              <tr><td>Numerical Stability</td><td class="num">Interval-Verified Pole-Free &amp; &ge; 0</td></tr>
+              <tr><td>Energy Conservation</td><td class="num">White-Furnace Passive (&le; 1.0)</td></tr>
+              <tr><td>Reference Accuracy</td><td class="num">Sub-8-Bit Max Error (&lt; 1/255)</td></tr>
+              <tr><td>Pipeline Compatibility</td><td class="num">GLSL / HLSL / Metal / CUDA / C++20</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 12px; font-size:17px;" data-i18n="eng_h">Cross-Engine Summary (RTX 4090)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Workload</th><th>Ours (0 KB)</th><th>Baseline</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hi">
+                <td>Real-Time 4K Sponza (48x)</td>
+                <td class="num">363.1 FPS (2.75 ms)</td>
+                <td class="num">207.8 SSSS · 80.8 RW64</td>
+              </tr>
+              <tr>
+                <td>PBRT-v4 Jade Dragon (5s)</td>
+                <td class="num">4.85 s (RMSE 0.0587)</td>
+                <td class="num">45.54 s VolPath (9.39x)</td>
+              </tr>
+              <tr>
+                <td>PBRT-v4 Blind Emerald Bunny</td>
+                <td class="num">3.24 s (64 spp)</td>
+                <td class="num">10.87 s VolPath (3.35x)</td>
+              </tr>
+              <tr>
+                <td>GPU Kernel vs 4D LUT</td>
+                <td class="num">8.24x faster (0 KB)</td>
+                <td class="num">4 MB FP16 4D LUT</td>
+              </tr>
+              <tr>
+                <td>Blender Cycles (256 spp)</td>
+                <td class="num">8.80 s</td>
+                <td class="num">12.52 s RW (1.42x)</td>
+              </tr>
+              <tr>
+                <td>Unreal Engine 5 (12 MetaHumans)</td>
+                <td class="num">SSSS Pass Eliminated</td>
+                <td class="num">Screen-Space SSSS</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice-box" style="margin-top:18px;">
+      <strong data-i18n="eval_title">Direct Verification &amp; Contact:</strong>
+      <span data-i18n="eval_body">
+        The closed-form formulation is proprietary and not disclosed publicly. Live screen-share verification on custom test assets or controlled NDA binary evaluation can be arranged directly via
+      </span>
+      <a href="mailto:mofan20040518@gmail.com"><code>mofan20040518@gmail.com</code></a>.
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p style="margin:0 0 6px;">0 KB LUT Closed-Form Analytic Subsurface Scattering · Contact: <a href="mailto:mofan20040518@gmail.com">mofan20040518@gmail.com</a></p>
+    <p style="margin:0; font-size:12.5px;">Static zero-dependency showcase · Lossless renders &amp; hardware telemetry only.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Full-resolution figure preview">
+  <img id="lightboxImg" src="" alt="Zoomed figure" />
+</div>
+
+<script>
+const SITE_CONFIG = {
+  authorName: "Mofan",
+  contactEmail: "mofan20040518@gmail.com",
+  youtubeId: "",
+  bilibiliBvid: "",
+};
+
+const I18N = {
+  en: {
+    nav_compare: "Pixel Inspector", nav_video: "Showcase Video", nav_telemetry: "4K Telemetry & Curves", nav_summary: "Verified Results",
+    hero_title: "Closed-Form Analytic Subsurface Scattering with 0 KB Lookup Table Memory",
+    hero_sub: "Memoryless, noise-free subsurface scattering verified across both real-time native 4K Sponza (48 heterogeneous statues at 363 FPS) and unmodified offline C++20 PBRT-v4 benchmarks (up to 9.39x equal-RMSE speedup).",
+    contact_lbl: "Technical Inquiries & Evaluation:",
+    cta_slider: "Inspect Lossless Sliders", cta_charts: "View 4K Performance & Pareto", cta_csv: "Download Raw Frame-Time CSV",
+    kpi1_l: "Lookup Table VRAM", kpi1_s: "Zero lookup textures and zero screen-space blur render targets (+64 MB RT eliminated).",
+    kpi2_l: "Real-Time 4K · 48 Statues", kpi2_s: "2.75 ms total frame on RTX 4090 Laptop. 1.75x vs 2-Pass SSSS, 4.49x vs RW 64-spp.",
+    kpi3_l: "Offline PBRT-v4 Speedup", kpi3_s: "Equal-RMSE vs VolPath RW (4.85s vs 45.5s). 2.33x Dragon & 3.35x Blind Bunny equal-sample.",
+    kpi4_l: "Numerical Guarantees", kpi4_s: "Interval-arithmetic verified strictly pole-free, non-negative, and energy-conserving.",
+    s1_kicker: "01 · LOSSLESS PIXEL VERIFICATION", s1_title: "Interactive Lossless Image Comparison Sliders",
+    s1_desc: "Drag the handle directly over lossless PNG renders—no video codec compression. Compare Real-Time 4K Sponza (48 statues), PBRT-v4 Jade Dragon (including 400% horn zoom & NVIDIA FLIP), and Blind Emerald Bunny.",
+    tab_sponza: "Real-Time 4K · Sponza 48 Statues", tab_dragon: "PBRT-v4 · Jade Dragon (5s)", tab_bunny: "PBRT-v4 · Blind Emerald Bunny (3s)",
+    drag_tip: "Tip:", drag_tip_desc: "Drag horizontally anywhere on the image.",
+    s2_kicker: "02 · REAL-TIME + OFFLINE VISUAL SHOWCASE", s2_title: "Dual-Track 1080p60 Preview & 4K60 Stream",
+    s2_desc: "Part 1 (0:00–0:10): Native 4K Sponza with 48 heterogeneous translucent statues. Part 2 (0:10–0:32): Unmodified C++20 PBRT-v4 progressive equal-time race, 400% horn magnification, and NVIDIA FLIP error map.",
+    v_local: "Built-In 1080p60 Preview",
+    s3_kicker: "03 · HARDWARE PERFORMANCE & CONVERGENCE", s3_title: "4K Frame-Time Telemetry & PBRT-v4 Convergence Curves",
+    s3_desc: "Click any figure to inspect full resolution. Raw per-frame GPU frame-time logs across all 5 real-time modes are available for independent review.",
+    fig1_cap: "Figure 1: Native 3840x2160 Sponza + 48 translucent statues on RTX 4090 Laptop GPU (uncapped). Flat 2.75 ms average (363.1 FPS, 265.3 1% Low) with 0 KB extra SSS VRAM.",
+    fig2_cap: "Figure 2: Unmodified C++20 PBRT-v4 error-time convergence (Jade Dragon 640x640 vs 1024-spp GT) and zero-edit blind generalization (Emerald Bunny 448x448).",
+    dl_csv: "Download Raw Frame-Time CSV ↓",
+    s4_kicker: "04 · CROSS-ENGINE RESULTS & PROPERTIES", s4_title: "Verified Benchmarks & Numerical Guarantees",
+    s4_desc: "Consistent speedup and zero-LUT memory footprint across both real-time raster pipelines and offline path tracers.",
+    prop_h: "Core Properties", th_prop: "Property", th_val: "Verified Result", eng_h: "Cross-Engine Summary (RTX 4090)",
+    eval_title: "Direct Verification & Contact:",
+    eval_body: "The closed-form formulation is proprietary and not disclosed publicly. Live screen-share verification on custom test assets or controlled NDA binary evaluation can be arranged directly via",
+  },
+  zh: {
+    nav_compare: "无损滑块验真", nav_video: "效果演示", nav_telemetry: "4K 帧率与收敛曲线", nav_summary: "实测汇总",
+    hero_title: "0 KB 查表显存的闭式解析次表面散射",
+    hero_sub: "零查找表、零神经网络、零噪点的闭式次表面散射方案：通过真 4K Sponza 48 尊雕像实时压测（363.1 FPS）与原生 C++20 PBRT-v4 盲测考场（等 RMSE 最高 9.39x 加速）双重验证。",
+    contact_lbl: "技术交流与实测评估：",
+    cta_slider: "拖动无损对比滑块", cta_charts: "查看 4K 帧率与收敛曲线", cta_csv: "下载原始帧时间 CSV",
+    kpi1_l: "查找表额外显存", kpi1_s: "零查找表纹理、零全屏模糊 RT（彻底省去 64 MB 屏幕空间缓冲）。",
+    kpi2_l: "真 4K · 48 尊雕像实时", kpi2_s: "RTX 4090 Laptop 整帧 2.75 ms，快于 2-Pass SSSS 1.75x、RW 64-spp 4.49x。",
+    kpi3_l: "离线 PBRT-v4 等误差加速", kpi3_s: "等 RMSE 对比 VolPath（4.85s vs 45.5s）；玉龙同采样 2.33x，盲测翡翠兔 3.35x。",
+    kpi4_l: "数值安全保证", kpi4_s: "高精度区间算术验证严格无奇点、严格非负、白炉能量守恒。",
+    s1_kicker: "01 · 零视频压缩无损查验", s1_title: "交互式无损原图左右对比滑块",
+    s1_desc: "直接在无损 PNG 原图上左右拖动对比，不受视频压缩干扰。覆盖真 4K Sponza 48 雕像、PBRT-v4 玉龙（含 400% 龙角放大与 NVIDIA FLIP 热力图）及盲测翡翠兔。",
+    tab_sponza: "实时真 4K · Sponza 48 雕像", tab_dragon: "PBRT-v4 · 玉龙 (等时 5s)", tab_bunny: "PBRT-v4 · 盲测翡翠兔 (等时 3s)",
+    drag_tip: "提示：", drag_tip_desc: "按住画面任意位置左右拖动即可实时对比像素。",
+    s2_kicker: "02 · 实时 + 离线双轨效果演示", s2_title: "双轨 1080p60 极速预览与 4K60 视频源",
+    s2_desc: "前半段（0:00–0:10）：Sponza 神殿 48 尊异质半透明雕塑真 4K 实拍；后半段（0:10–0:32）：原生 C++20 PBRT-v4 等时间收敛过程、400% 龙角放大与 NVIDIA FLIP 误差图。",
+    v_local: "内置 1080p60 预览",
+    s3_kicker: "03 · 硬件性能与收敛曲线", s3_title: "4K 帧时间实测与 PBRT-v4 误差收敛曲线",
+    s3_desc: "点击任意图表可全屏放大查看；5 种实时模式的原始逐帧硬件耗时 CSV 开放下载复核。",
+    fig1_cap: "图 1：RTX 4090 Laptop 真 4K (3840x2160) Sponza 48 雕像无锁帧实测。整帧均值稳定在 2.75 ms（363.1 FPS，1% Low 265.3）且 0 KB 额外显存。",
+    fig2_cap: "图 2：原生 C++20 PBRT-v4 误差-时间收敛曲线（玉龙 640x640 对标 1024-spp 真值）与盲测翡翠兔提速表现。",
+    dl_csv: "下载原始帧时间 CSV ↓",
+    s4_kicker: "04 · 跨引擎效果与核心特性", s4_title: "多引擎实测汇总与数值保障",
+    s4_desc: "在实时光栅管线与离线路径追踪器上均保持一致的零查找表吞吐与无噪画质优势。",
+    prop_h: "核心特性", th_prop: "指标", th_val: "实测结果", eng_h: "跨引擎实测汇总 (RTX 4090)",
+    eval_title: "实测评估与联系：",
+    eval_body: "核心解析表达式暂不公开。如需对自定义资产进行现场连线实测或 NDA 黑盒评估，请直接联系：",
+  },
+};
+
+const SCENES = {
+  sponza: {
+    cls: "",
+    viewModes: [{ id: "full", label: "Native 4K Render" }],
+    baselines: [
+      {
+        id: "ssss",
+        label: "vs 2-Pass SSSS (+64 MB RT)",
+        left: { full: "assets/sponza48_hero_ssss.png" },
+        right: { full: "assets/sponza48_hero_4d.png" },
+        capL: "LEFT · 2-Pass Screen-Space SSSS (207.8 FPS · +64 MB RT · Halo Blur)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (363.1 FPS · 0 KB · Crisp Backlit Glow)",
+      },
+      {
+        id: "rw12",
+        label: "vs Random-Walk 12-spp (Noisy)",
+        left: { full: "assets/sponza48_hero_rw12.png" },
+        right: { full: "assets/sponza48_hero_4d.png" },
+        capL: "LEFT · Real-Time Random-Walk 12-spp (172.4 FPS · Visible Grain)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (363.1 FPS · Zero Noise · 2.11x Faster)",
+      },
+      {
+        id: "rw64",
+        label: "vs Random-Walk 64-spp (80.8 FPS)",
+        left: { full: "assets/sponza48_hero_rw64.png" },
+        right: { full: "assets/sponza48_hero_4d.png" },
+        capL: "LEFT · Real-Time Random-Walk 64-spp (80.8 FPS · 1% Low 37.5)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (363.1 FPS · 4.49x Avg · 7.07x 1% Low)",
+      },
+      {
+        id: "ref512",
+        label: "vs 512-spp Accumulated Ref",
+        left: { full: "assets/sponza48_hero_ref512.png" },
+        right: { full: "assets/sponza48_hero_4d.png" },
+        capL: "LEFT · 512-spp Offline Accumulation Reference",
+        capR: "RIGHT · Ours Real-Time 0 KB Analytic (Full-Frame PSNR 35.15 dB)",
+      },
+    ],
+    note: "Official Khronos Sponza + 48 heterogeneous translucent statues at native 3840x2160 on RTX 4090 Laptop GPU.",
+  },
+  dragon: {
+    cls: "square",
+    viewModes: [
+      { id: "full", label: "Full 640x640 Render" },
+      { id: "zoom", label: "400% Thin-Horn Zoom" },
+      { id: "flip", label: "NVIDIA FLIP Error Map" },
+    ],
+    baselines: [
+      {
+        id: "volpath",
+        label: "vs VolPath RW (5s · 26 spp)",
+        left: { full: "assets/dragon_eq5s_volpath.png", zoom: "assets/dragon_zoom_volpath.png", flip: "assets/dragon_flip_volpath.png" },
+        right: { full: "assets/dragon_eq5s_ours.png", zoom: "assets/dragon_zoom_ours.png", flip: "assets/dragon_flip_ours.png" },
+        capL: "LEFT · Official PBRT-v4 VolPath RW (4.95 s · 26 spp · RMSE 0.1696)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (4.85 s · 59 spp · RMSE 0.0587 · 9.39x Eq-RMSE)",
+      },
+      {
+        id: "lut",
+        label: "vs Tabulated LUT (5s · 54 spp)",
+        left: { full: "assets/dragon_eq5s_lut.png", zoom: "assets/dragon_zoom_lut.png", flip: "assets/dragon_flip_lut.png" },
+        right: { full: "assets/dragon_eq5s_ours.png", zoom: "assets/dragon_zoom_ours.png", flip: "assets/dragon_flip_ours.png" },
+        capL: "LEFT · Official PBRT-v4 Tabulated LUT (5.07 s · 54 spp · RMSE 0.0937)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (4.85 s · 59 spp · 0 KB · RMSE 0.0587)",
+      },
+      {
+        id: "gt",
+        label: "vs 1024-spp Unbiased GT (188s)",
+        left: { full: "assets/dragon_gt_1024.png", zoom: "assets/dragon_zoom_gt.png", flip: "assets/dragon_flip_volpath.png" },
+        right: { full: "assets/dragon_eq5s_ours.png", zoom: "assets/dragon_zoom_ours.png", flip: "assets/dragon_flip_ours.png" },
+        capL: "LEFT · 1024-spp VolPath Ground Truth (188.2 s)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (4.85 s · Zero LUT)",
+      },
+    ],
+    note: "Unmodified C++20 PBRT-v4 equal-time 5.0 s render, unified ACES tonemapping directly from linear EXR.",
+  },
+  bunny: {
+    cls: "square",
+    viewModes: [
+      { id: "full", label: "Full 448x448 Render" },
+      { id: "flip", label: "NVIDIA FLIP Error Map" },
+    ],
+    baselines: [
+      {
+        id: "volpath",
+        label: "vs VolPath RW (3s · 17 spp)",
+        left: { full: "assets/bunny_eq3s_volpath.png", flip: "assets/bunny_flip_volpath.png" },
+        right: { full: "assets/bunny_eq3s_ours.png", flip: "assets/bunny_flip_ours.png" },
+        capL: "LEFT · Official VolPath RW (2.99 s · 17 spp · RMSE 0.2923)",
+        capR: "RIGHT · Ours 0 KB Blind Test (3.04 s · 59 spp · RMSE 0.1284 · 3.35x Eq-Sample)",
+      },
+      {
+        id: "gt",
+        label: "vs 512-spp Unbiased GT (85.7s)",
+        left: { full: "assets/bunny_gt_512.png", flip: "assets/bunny_flip_volpath.png" },
+        right: { full: "assets/bunny_eq3s_ours.png", flip: "assets/bunny_flip_ours.png" },
+        capL: "LEFT · 512-spp VolPath Ground Truth (85.7 s)",
+        capR: "RIGHT · Ours 0 KB Blind Test (3.04 s)",
+      },
+    ],
+    note: "Blind generalization test on Emerald Jade Stanford Bunny (448x448, unmodified C++20 PBRT-v4).",
+  },
+};
+
+let curLang = "en";
+let curScene = "sponza";
+let curBaseline = "ssss";
+let curViewMode = "full";
+
+function applyConfig() {
+  document.getElementById("authorDisplay").textContent = SITE_CONFIG.authorName;
+  document.getElementById("emailText").textContent = SITE_CONFIG.contactEmail;
+  const el = document.getElementById("emailLink");
+  if (el) el.href = "mailto:" + SITE_CONFIG.contactEmail;
+}
+
+function setSliderPos(pct) {
+  const v = Math.max(0, Math.min(100, Number(pct)));
+  document.getElementById("baLeftWrap").style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+  document.getElementById("baDivider").style.left = `${v}%`;
+  document.getElementById("baKnob").style.left = `${v}%`;
+  document.getElementById("baRange").value = String(v);
+  document.getElementById("capMid").textContent = `${Math.round(v)}%`;
+}
+
+function renderSliderUI() {
+  const sc = SCENES[curScene];
+  const ba = document.getElementById("baContainer");
+  ba.className = "ba-container" + (curViewMode === "zoom" ? " ratio43" : (sc.cls ? " " + sc.cls : ""));
+
+  const vmWrap = document.getElementById("viewModeGroup");
+  vmWrap.innerHTML = "";
+  sc.viewModes.forEach((vm) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip-btn" + (vm.id === curViewMode ? " active" : "");
+    btn.textContent = vm.label;
+    btn.setAttribute("data-qa", `vm-${vm.id}`);
+    btn.onclick = () => { curViewMode = vm.id; renderSliderUI(); };
+    vmWrap.appendChild(btn);
+  });
+
+  const blWrap = document.getElementById("baselineGroup");
+  blWrap.innerHTML = `<span class="sub-label">${curLang === "zh" ? "左侧基线：" : "Left Baseline:"}</span>`;
+  let activeBl = sc.baselines.find((b) => b.id === curBaseline) || sc.baselines[0];
+  curBaseline = activeBl.id;
+  sc.baselines.forEach((bl) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip-btn" + (bl.id === curBaseline ? " active" : "");
+    btn.textContent = bl.label;
+    btn.setAttribute("data-qa", `bl-${bl.id}`);
+    btn.onclick = () => { curBaseline = bl.id; renderSliderUI(); };
+    blWrap.appendChild(btn);
+  });
+
+  document.getElementById("imgLeft").src = activeBl.left[curViewMode] || activeBl.left.full;
+  document.getElementById("imgRight").src = activeBl.right[curViewMode] || activeBl.right.full;
+  document.getElementById("capLeft").textContent = activeBl.capL;
+  document.getElementById("capRight").textContent = activeBl.capR;
+  document.getElementById("sceneNote").textContent = sc.note;
+
+  document.querySelectorAll(".tab-btn[data-scene]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.scene === curScene);
+  });
+}
+
+function switchLang(lang) {
+  curLang = lang;
+  const dict = I18N[lang];
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById("langToggle").textContent = lang === "en" ? "中文" : "EN";
+  renderSliderUI();
+}
+
+function switchVideoSource(src) {
+  const stage = document.getElementById("videoStage");
+  const note = document.getElementById("videoStatusNote");
+  document.querySelectorAll("[data-vsrc]").forEach((b) => b.classList.toggle("active", b.dataset.vsrc === src));
+
+  if (src === "local") {
+    stage.innerHTML = `<video class="video-player" controls playsinline preload="metadata" poster="assets/sponza48_gallery_4d.png"><source src="assets/showcase_dualtrack_32s_1080p60.mp4" type="video/mp4" /></video>`;
+    note.textContent = "1080p60 H.264 preview embedded directly; zero external dependencies.";
+  } else if (src === "youtube") {
+    if (SITE_CONFIG.youtubeId) {
+      stage.innerHTML = `<iframe class="video-player" src="https://www.youtube-nocookie.com/embed/${SITE_CONFIG.youtubeId}?rel=0&vq=hd2160" allowfullscreen></iframe>`;
+      note.textContent = "Streaming native 4K60 master via YouTube.";
+    } else {
+      stage.innerHTML = `<div style="aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;background:#09101f;">
+        <div style="font-size:18px;font-weight:700;margin-bottom:8px;">YouTube 4K60 Stream Slot</div>
+        <div style="color:#94a3b8;max-width:480px;font-size:14px;margin-bottom:16px;">Add YouTube video ID to <code>SITE_CONFIG.youtubeId</code> to activate 4K60 streaming here.</div>
+        <button class="btn primary" type="button" onclick="switchVideoSource('local')">Play Built-In 1080p60 Preview</button>
+      </div>`;
+      note.textContent = "Awaiting YouTube 4K60 ID in SITE_CONFIG.";
+    }
+  } else if (src === "bilibili") {
+    if (SITE_CONFIG.bilibiliBvid) {
+      stage.innerHTML = `<iframe class="video-player" src="https://player.bilibili.com/player.html?bvid=${SITE_CONFIG.bilibiliBvid}&high_quality=1&danmaku=0" allowfullscreen></iframe>`;
+      note.textContent = "Streaming native 4K60 master via Bilibili.";
+    } else {
+      stage.innerHTML = `<div style="aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;background:#09101f;">
+        <div style="font-size:18px;font-weight:700;margin-bottom:8px;">Bilibili 4K60 原画槽位</div>
+        <div style="color:#94a3b8;max-width:480px;font-size:14px;margin-bottom:16px;">填入 <code>SITE_CONFIG.bilibiliBvid</code> 即可启用 B 站 4K60 嵌播。</div>
+        <button class="btn primary" type="button" onclick="switchVideoSource('local')">播放内置 1080p60 预览</button>
+      </div>`;
+      note.textContent = "Awaiting Bilibili 4K60 BVID in SITE_CONFIG.";
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  applyConfig();
+  renderSliderUI();
+  setSliderPos(50);
+
+  document.getElementById("baRange").addEventListener("input", (e) => setSliderPos(e.target.value));
+  document.querySelectorAll(".tab-btn[data-scene]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      curScene = btn.dataset.scene;
+      curViewMode = SCENES[curScene].viewModes[0].id;
+      curBaseline = SCENES[curScene].baselines[0].id;
+      renderSliderUI();
+      setSliderPos(50);
+    });
+  });
+  document.getElementById("langToggle").addEventListener("click", () => {
+    switchLang(curLang === "en" ? "zh" : "en");
+  });
+  document.querySelectorAll("[data-vsrc]").forEach((btn) => {
+    btn.addEventListener("click", () => switchVideoSource(btn.dataset.vsrc));
+  });
+
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lightboxImg");
+  document.querySelectorAll("img[data-zoom='true']").forEach((im) => {
+    im.addEventListener("click", () => {
+      lbImg.src = im.src;
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.classList.remove("open"); });
+});
+</script>
+</body>
+</html>
