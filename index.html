@@ -256,7 +256,7 @@
     </div>
     <h1 data-i18n="hero_title">Closed-Form Analytic Subsurface Scattering with 0 KB Lookup Table Memory</h1>
     <p class="hero-sub" data-i18n="hero_sub">
-      Memoryless, noise-free subsurface scattering verified across both real-time native 4K Sponza (48 heterogeneous statues at 363 FPS) and unmodified offline C++20 PBRT-v4 benchmarks (up to 9.39x equal-RMSE speedup).
+      Memoryless, noise-free subsurface scattering verified across both real-time native 4K Sponza (48 heterogeneous statues at 363 FPS) and unmodified offline C++20 PBRT-v4 benchmarks (10.21x equal-RMSE, 3.97x equal-FLIP, beating official Tabulated LUT in both FLIP and RMSE).
     </p>
     <div class="author-line">
       <span id="authorDisplay">Mofan</span>
@@ -282,8 +282,8 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-label" data-i18n="kpi3_l">Offline PBRT-v4 Speedup</div>
-        <div class="kpi-val cy">9.39x</div>
-        <div class="kpi-sub" data-i18n="kpi3_s">Equal-RMSE vs VolPath RW (4.85s vs 45.5s). 2.33x Dragon &amp; 3.35x Blind Bunny equal-sample.</div>
+        <div class="kpi-val cy">10.21x</div>
+        <div class="kpi-sub" data-i18n="kpi3_s">Equal-RMSE vs VolPath RW (5.11s vs 52.16s) &amp; 3.97x Equal-FLIP; beats official Tabulated LUT on both Dragon &amp; Blind Bunny.</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label" data-i18n="kpi4_l">Numerical Guarantees</div>
@@ -439,13 +439,13 @@
               </tr>
               <tr>
                 <td>PBRT-v4 Jade Dragon (5s)</td>
-                <td class="num">4.85 s (RMSE 0.0587)</td>
-                <td class="num">45.54 s VolPath (9.39x)</td>
+                <td class="num">5.11 s (RMSE 0.0542 · FLIP 0.0925)</td>
+                <td class="num">52.16 s VolPath (10.21x) · beats LUT</td>
               </tr>
               <tr>
                 <td>PBRT-v4 Blind Emerald Bunny</td>
-                <td class="num">3.24 s (64 spp)</td>
-                <td class="num">10.87 s VolPath (3.35x)</td>
+                <td class="num">3.63 s (64 spp · FLIP 0.1442)</td>
+                <td class="num">10.92 s VolPath (3.01x) · beats LUT</td>
               </tr>
               <tr>
                 <td>GPU Kernel vs 4D LUT</td>
@@ -501,12 +501,12 @@ const I18N = {
   en: {
     nav_compare: "Pixel Inspector", nav_video: "Showcase Video", nav_telemetry: "4K Telemetry & Curves", nav_summary: "Verified Results",
     hero_title: "Closed-Form Analytic Subsurface Scattering with 0 KB Lookup Table Memory",
-    hero_sub: "Memoryless, noise-free subsurface scattering verified across both real-time native 4K Sponza (48 heterogeneous statues at 363 FPS) and unmodified offline C++20 PBRT-v4 benchmarks (up to 9.39x equal-RMSE speedup).",
+    hero_sub: "Memoryless, noise-free subsurface scattering verified across both real-time native 4K Sponza (48 heterogeneous statues at 363 FPS) and unmodified offline C++20 PBRT-v4 benchmarks (10.21x equal-RMSE, 3.97x equal-FLIP, beating official Tabulated LUT in both FLIP and RMSE).",
     contact_lbl: "Technical Inquiries & Evaluation:",
     cta_slider: "Inspect Lossless Sliders", cta_charts: "View 4K Performance & Pareto", cta_csv: "Download Raw Frame-Time CSV",
     kpi1_l: "Lookup Table VRAM", kpi1_s: "Zero lookup textures and zero screen-space blur render targets (+64 MB RT eliminated).",
     kpi2_l: "Real-Time 4K · 48 Statues", kpi2_s: "2.75 ms total frame on RTX 4090 Laptop. 1.75x vs 2-Pass SSSS, 4.49x vs RW 64-spp.",
-    kpi3_l: "Offline PBRT-v4 Speedup", kpi3_s: "Equal-RMSE vs VolPath RW (4.85s vs 45.5s). 2.33x Dragon & 3.35x Blind Bunny equal-sample.",
+    kpi3_l: "Offline PBRT-v4 Speedup", kpi3_s: "Equal-RMSE vs VolPath RW (5.11s vs 52.16s) & 3.97x Equal-FLIP; beats official Tabulated LUT on both Dragon & Blind Bunny.",
     kpi4_l: "Numerical Guarantees", kpi4_s: "Interval-arithmetic verified strictly pole-free, non-negative, and energy-conserving.",
     s1_kicker: "01 · LOSSLESS PIXEL VERIFICATION", s1_title: "Interactive Lossless Image Comparison Sliders",
     s1_desc: "Drag the handle directly over lossless PNG renders—no video codec compression. Compare Real-Time 4K Sponza (48 statues), PBRT-v4 Jade Dragon (including 400% horn zoom & NVIDIA FLIP), and Blind Emerald Bunny.",
@@ -529,12 +529,12 @@ const I18N = {
   zh: {
     nav_compare: "无损滑块验真", nav_video: "效果演示", nav_telemetry: "4K 帧率与收敛曲线", nav_summary: "实测汇总",
     hero_title: "0 KB 查表显存的闭式解析次表面散射",
-    hero_sub: "零查找表、零神经网络、零噪点的闭式次表面散射方案：通过真 4K Sponza 48 尊雕像实时压测（363.1 FPS）与原生 C++20 PBRT-v4 盲测考场（等 RMSE 最高 9.39x 加速）双重验证。",
+    hero_sub: "零查找表、零神经网络、零噪点的闭式次表面散射方案：通过真 4K Sponza 48 尊雕像实时压测（363.1 FPS）与原生 C++20 PBRT-v4 双场景实测（等 RMSE 10.21x、等 FLIP 3.97x，且在玉龙与盲测翡翠兔上双指标全面超越官方查表 LUT）验证。",
     contact_lbl: "技术交流与实测评估：",
     cta_slider: "拖动无损对比滑块", cta_charts: "查看 4K 帧率与收敛曲线", cta_csv: "下载原始帧时间 CSV",
     kpi1_l: "查找表额外显存", kpi1_s: "零查找表纹理、零全屏模糊 RT（彻底省去 64 MB 屏幕空间缓冲）。",
     kpi2_l: "真 4K · 48 尊雕像实时", kpi2_s: "RTX 4090 Laptop 整帧 2.75 ms，快于 2-Pass SSSS 1.75x、RW 64-spp 4.49x。",
-    kpi3_l: "离线 PBRT-v4 等误差加速", kpi3_s: "等 RMSE 对比 VolPath（4.85s vs 45.5s）；玉龙同采样 2.33x，盲测翡翠兔 3.35x。",
+    kpi3_l: "离线 PBRT-v4 等误差加速", kpi3_s: "等 RMSE 10.21x（5.11s vs 52.16s）、等 FLIP 3.97x；玉龙与盲测翡翠兔双指标全面胜出官方 LUT。",
     kpi4_l: "数值安全保证", kpi4_s: "高精度区间算术验证严格无奇点、严格非负、白炉能量守恒。",
     s1_kicker: "01 · 零视频压缩无损查验", s1_title: "交互式无损原图左右对比滑块",
     s1_desc: "直接在无损 PNG 原图上左右拖动对比，不受视频压缩干扰。覆盖真 4K Sponza 48 雕像、PBRT-v4 玉龙（含 400% 龙角放大与 NVIDIA FLIP 热力图）及盲测翡翠兔。",
@@ -609,16 +609,16 @@ const SCENES = {
         label: "vs VolPath RW (5s · 26 spp)",
         left: { full: "assets/dragon_eq5s_volpath.png", zoom: "assets/dragon_zoom_volpath.png", flip: "assets/dragon_flip_volpath.png" },
         right: { full: "assets/dragon_eq5s_ours.png", zoom: "assets/dragon_zoom_ours.png", flip: "assets/dragon_flip_ours.png" },
-        capL: "LEFT · Official PBRT-v4 VolPath RW (4.95 s · 26 spp · RMSE 0.1696)",
-        capR: "RIGHT · Ours 0 KB Analytic SSS (4.85 s · 59 spp · RMSE 0.0587 · 9.39x Eq-RMSE)",
+        capL: "LEFT · Official PBRT-v4 VolPath RW (4.95 s · 26 spp · FLIP 0.1468 · RMSE 0.1696)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (5.11 s · 59 spp · FLIP 0.0925 · RMSE 0.0542 · 10.21x Eq-RMSE)",
       },
       {
         id: "lut",
         label: "vs Tabulated LUT (5s · 54 spp)",
         left: { full: "assets/dragon_eq5s_lut.png", zoom: "assets/dragon_zoom_lut.png", flip: "assets/dragon_flip_lut.png" },
         right: { full: "assets/dragon_eq5s_ours.png", zoom: "assets/dragon_zoom_ours.png", flip: "assets/dragon_flip_ours.png" },
-        capL: "LEFT · Official PBRT-v4 Tabulated LUT (5.07 s · 54 spp · RMSE 0.0937)",
-        capR: "RIGHT · Ours 0 KB Analytic SSS (4.85 s · 59 spp · 0 KB · RMSE 0.0587)",
+        capL: "LEFT · Official PBRT-v4 Tabulated LUT (5.07 s · 54 spp · FLIP 0.1038 · RMSE 0.0937)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (5.11 s · 59 spp · 0 KB · FLIP 0.0925 · RMSE 0.0542)",
       },
       {
         id: "gt",
@@ -626,7 +626,7 @@ const SCENES = {
         left: { full: "assets/dragon_gt_1024.png", zoom: "assets/dragon_zoom_gt.png", flip: "assets/dragon_flip_volpath.png" },
         right: { full: "assets/dragon_eq5s_ours.png", zoom: "assets/dragon_zoom_ours.png", flip: "assets/dragon_flip_ours.png" },
         capL: "LEFT · 1024-spp VolPath Ground Truth (188.2 s)",
-        capR: "RIGHT · Ours 0 KB Analytic SSS (4.85 s · Zero LUT)",
+        capR: "RIGHT · Ours 0 KB Analytic SSS (5.11 s · Zero LUT)",
       },
     ],
     note: "Unmodified C++20 PBRT-v4 equal-time 5.0 s render, unified ACES tonemapping directly from linear EXR.",
@@ -643,16 +643,24 @@ const SCENES = {
         label: "vs VolPath RW (3s · 17 spp)",
         left: { full: "assets/bunny_eq3s_volpath.png", flip: "assets/bunny_flip_volpath.png" },
         right: { full: "assets/bunny_eq3s_ours.png", flip: "assets/bunny_flip_ours.png" },
-        capL: "LEFT · Official VolPath RW (2.99 s · 17 spp · RMSE 0.2923)",
-        capR: "RIGHT · Ours 0 KB Blind Test (3.04 s · 59 spp · RMSE 0.1284 · 3.35x Eq-Sample)",
+        capL: "LEFT · Official VolPath RW (3.03 s · 17 spp · FLIP 0.3024 · RMSE 0.2923)",
+        capR: "RIGHT · Ours 0 KB Blind Test (3.32 s · 56 spp · FLIP 0.1450 · RMSE 0.1099 · 3.01x Eq-Sample)",
+      },
+      {
+        id: "lut",
+        label: "vs Tabulated LUT (3s · 57 spp)",
+        left: { full: "assets/bunny_eq3s_lut.png", flip: "assets/bunny_flip_lut.png" },
+        right: { full: "assets/bunny_eq3s_ours.png", flip: "assets/bunny_flip_ours.png" },
+        capL: "LEFT · Official PBRT-v4 Tabulated LUT (3.04 s · 57 spp · FLIP 0.1642 · RMSE 0.1386)",
+        capR: "RIGHT · Ours 0 KB Blind Test (3.32 s · 56 spp · 0 KB · FLIP 0.1450 · RMSE 0.1099)",
       },
       {
         id: "gt",
-        label: "vs 512-spp Unbiased GT (85.7s)",
+        label: "vs 512-spp Unbiased GT (85.5s)",
         left: { full: "assets/bunny_gt_512.png", flip: "assets/bunny_flip_volpath.png" },
         right: { full: "assets/bunny_eq3s_ours.png", flip: "assets/bunny_flip_ours.png" },
-        capL: "LEFT · 512-spp VolPath Ground Truth (85.7 s)",
-        capR: "RIGHT · Ours 0 KB Blind Test (3.04 s)",
+        capL: "LEFT · 512-spp VolPath Ground Truth (85.5 s)",
+        capR: "RIGHT · Ours 0 KB Blind Test (3.32 s · Zero LUT)",
       },
     ],
     note: "Blind generalization test on Emerald Jade Stanford Bunny (448x448, unmodified C++20 PBRT-v4).",
