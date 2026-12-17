@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>0 KB LUT Analytic Subsurface Scattering — Visual &amp; Benchmark Showcase</title>
+  <meta name="description" content="Memoryless (0 KB LUT), zero-NN closed-form analytic subsurface scattering: 363.1 FPS native 4K (Sponza 48 statues) and 10.21x equal-RMSE / 3.97x equal-FLIP in unmodified PBRT-v4." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mofan20040518-crypto.github.io/analytic-4d-sss/" />
+  <meta property="og:title" content="0 KB LUT Closed-Form Analytic SSS — 363 FPS 4K &amp; 10.21x PBRT-v4" />
+  <meta property="og:description" content="Lossless PNG comparison sliders, 400% thin-horn zooms, NVIDIA FLIP maps, and raw per-frame 4K GPU frame-time CSV. Zero LUT VRAM, zero neural networks." />
+  <meta property="og:image" content="https://mofan20040518-crypto.github.io/analytic-4d-sss/assets/sponza48_hero_4d.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="0 KB LUT Closed-Form Analytic SSS — 363 FPS 4K &amp; 10.21x PBRT-v4" />
+  <meta name="twitter:description" content="363.1 FPS native 4K (48 statues) &amp; 10.21x equal-RMSE in unmodified PBRT-v4. Inspect lossless sliders &amp; raw CSV." />
+  <meta name="twitter:image" content="https://mofan20040518-crypto.github.io/analytic-4d-sss/assets/sponza48_hero_4d.png" />
   <style>
     :root {
       --bg: #070b14;
@@ -267,6 +277,7 @@
       <a href="#compare" class="btn primary" data-i18n="cta_slider">Inspect Lossless Sliders</a>
       <a href="#telemetry" class="btn" data-i18n="cta_charts">View 4K Performance &amp; Pareto</a>
       <a href="data/sponza_48statues_4k_frametime.csv" download class="btn" data-i18n="cta_csv">Download Raw Frame-Time CSV</a>
+      <a href="#summary" class="btn" data-i18n="cta_blind">Custom-Asset Blind Test</a>
     </div>
 
     <div class="kpi-grid">
@@ -343,7 +354,7 @@
   <section id="video">
     <div class="sec-head">
       <div class="sec-kicker" data-i18n="s2_kicker">02 · REAL-TIME + OFFLINE VISUAL SHOWCASE</div>
-      <h2 data-i18n="s2_title">Dual-Track 1080p60 Preview &amp; 4K60 Stream</h2>
+      <h2 data-i18n="s2_title">Dual-Track 1080p60 Showcase</h2>
       <p class="sec-desc" data-i18n="s2_desc">
         Part 1 (0:00–0:10): Native 4K Sponza with 48 heterogeneous translucent statues. Part 2 (0:10–0:32): Unmodified C++20 PBRT-v4 progressive equal-time race, 400% horn magnification, and NVIDIA FLIP error map.
       </p>
@@ -357,12 +368,12 @@
       </div>
       <div class="video-toolbar">
         <div class="tab-group">
-          <button class="chip-btn active" type="button" data-vsrc="local" data-qa="vsrc-local" data-i18n="v_local">Built-In 1080p60 Preview</button>
-          <button class="chip-btn" type="button" data-vsrc="youtube" data-qa="vsrc-yt">YouTube 4K60</button>
-          <button class="chip-btn" type="button" data-vsrc="bilibili" data-qa="vsrc-bili">Bilibili 4K60</button>
+          <button class="chip-btn active" type="button" data-vsrc="local" data-qa="vsrc-local" data-i18n="v_local">Built-In 1080p60 Showcase</button>
+          <button class="chip-btn" type="button" data-vsrc="youtube" data-qa="vsrc-yt" style="display:none;">YouTube 4K60</button>
+          <button class="chip-btn" type="button" data-vsrc="bilibili" data-qa="vsrc-bili" style="display:none;">Bilibili 4K60</button>
         </div>
-        <span id="videoStatusNote" style="font-size:12.5px; color:var(--muted);">
-          1080p60 H.264 preview embedded directly; 4K60 host streams plug into SITE_CONFIG.
+        <span id="videoStatusNote" data-i18n="v_note" style="font-size:12.5px; color:var(--muted);">
+          Embedded 1080p60 H.264 showcase (31.3 s) · Inspect uncompressed PNGs in Pixel Inspector above.
         </span>
       </div>
     </div>
@@ -468,10 +479,10 @@
       </div>
     </div>
 
-    <div class="notice-box" style="margin-top:18px;">
-      <strong data-i18n="eval_title">Direct Verification &amp; Contact:</strong>
+    <div id="blind-test" class="notice-box" style="margin-top:18px; scroll-margin-top:84px;">
+      <strong data-i18n="eval_title">Custom-Asset Blind Verification &amp; Contact:</strong>
       <span data-i18n="eval_body">
-        The closed-form formulation is proprietary and not disclosed publicly. Live screen-share verification on custom test assets or controlled NDA binary evaluation can be arranged directly via
+        The closed-form formulation is proprietary and not publicly disclosed. Skeptical of closed-source benchmarks? Send any public .pbrt / .obj asset and optical parameters—we will run unmodified PBRT-v4 vs. our build on the same setup and return raw linear EXR renders, timing logs, and NVIDIA FLIP maps for independent verification (controlled NDA evaluation is also available for studios and engine teams). Direct contact:
       </span>
       <a href="mailto:mofan20040518@gmail.com"><code>mofan20040518@gmail.com</code></a>.
     </div>
@@ -503,7 +514,7 @@ const I18N = {
     hero_title: "Closed-Form Analytic Subsurface Scattering with 0 KB Lookup Table Memory",
     hero_sub: "Memoryless, noise-free subsurface scattering verified across both real-time native 4K Sponza (48 heterogeneous statues at 363 FPS) and unmodified offline C++20 PBRT-v4 benchmarks (10.21x equal-RMSE, 3.97x equal-FLIP, beating official Tabulated LUT in both FLIP and RMSE).",
     contact_lbl: "Technical Inquiries & Evaluation:",
-    cta_slider: "Inspect Lossless Sliders", cta_charts: "View 4K Performance & Pareto", cta_csv: "Download Raw Frame-Time CSV",
+    cta_slider: "Inspect Lossless Sliders", cta_charts: "View 4K Performance & Pareto", cta_csv: "Download Raw Frame-Time CSV", cta_blind: "Custom-Asset Blind Test",
     kpi1_l: "Lookup Table VRAM", kpi1_s: "Zero lookup textures and zero screen-space blur render targets (+64 MB RT eliminated).",
     kpi2_l: "Real-Time 4K · 48 Statues", kpi2_s: "2.75 ms total frame on RTX 4090 Laptop. 1.75x vs 2-Pass SSSS, 4.49x vs RW 64-spp.",
     kpi3_l: "Offline PBRT-v4 Speedup", kpi3_s: "Equal-RMSE vs VolPath RW (5.11s vs 52.16s) & 3.97x Equal-FLIP; beats official Tabulated LUT on both Dragon & Blind Bunny.",
@@ -512,9 +523,10 @@ const I18N = {
     s1_desc: "Drag the handle directly over lossless PNG renders—no video codec compression. Compare Real-Time 4K Sponza (48 statues), PBRT-v4 Jade Dragon (including 400% horn zoom & NVIDIA FLIP), and Blind Emerald Bunny.",
     tab_sponza: "Real-Time 4K · Sponza 48 Statues", tab_dragon: "PBRT-v4 · Jade Dragon (5s)", tab_bunny: "PBRT-v4 · Blind Emerald Bunny (3s)",
     drag_tip: "Tip:", drag_tip_desc: "Drag horizontally anywhere on the image.",
-    s2_kicker: "02 · REAL-TIME + OFFLINE VISUAL SHOWCASE", s2_title: "Dual-Track 1080p60 Preview & 4K60 Stream",
+    s2_kicker: "02 · REAL-TIME + OFFLINE VISUAL SHOWCASE", s2_title: "Dual-Track 1080p60 Showcase",
     s2_desc: "Part 1 (0:00–0:10): Native 4K Sponza with 48 heterogeneous translucent statues. Part 2 (0:10–0:32): Unmodified C++20 PBRT-v4 progressive equal-time race, 400% horn magnification, and NVIDIA FLIP error map.",
-    v_local: "Built-In 1080p60 Preview",
+    v_local: "Built-In 1080p60 Showcase",
+    v_note: "Embedded 1080p60 H.264 showcase (31.3 s) · Inspect uncompressed PNGs in Pixel Inspector above.",
     s3_kicker: "03 · HARDWARE PERFORMANCE & CONVERGENCE", s3_title: "4K Frame-Time Telemetry & PBRT-v4 Convergence Curves",
     s3_desc: "Click any figure to inspect full resolution. Raw per-frame GPU frame-time logs across all 5 real-time modes are available for independent review.",
     fig1_cap: "Figure 1: Native 3840x2160 Sponza + 48 translucent statues on RTX 4090 Laptop GPU (uncapped). Flat 2.75 ms average (363.1 FPS, 265.3 1% Low) with 0 KB extra SSS VRAM.",
@@ -523,15 +535,15 @@ const I18N = {
     s4_kicker: "04 · CROSS-ENGINE RESULTS & PROPERTIES", s4_title: "Verified Benchmarks & Numerical Guarantees",
     s4_desc: "Consistent speedup and zero-LUT memory footprint across both real-time raster pipelines and offline path tracers.",
     prop_h: "Core Properties", th_prop: "Property", th_val: "Verified Result", eng_h: "Cross-Engine Summary (RTX 4090)",
-    eval_title: "Direct Verification & Contact:",
-    eval_body: "The closed-form formulation is proprietary and not disclosed publicly. Live screen-share verification on custom test assets or controlled NDA binary evaluation can be arranged directly via",
+    eval_title: "Custom-Asset Blind Verification & Contact:",
+    eval_body: "The closed-form formulation is proprietary and not publicly disclosed. Skeptical of closed-source benchmarks? Send any public .pbrt / .obj asset and optical parameters—we will run unmodified PBRT-v4 vs. our build on the same setup and return raw linear EXR renders, timing logs, and NVIDIA FLIP maps for independent verification (controlled NDA evaluation is also available for studios and engine teams). Direct contact:",
   },
   zh: {
     nav_compare: "无损滑块验真", nav_video: "效果演示", nav_telemetry: "4K 帧率与收敛曲线", nav_summary: "实测汇总",
     hero_title: "0 KB 查表显存的闭式解析次表面散射",
     hero_sub: "零查找表、零神经网络、零噪点的闭式次表面散射方案：通过真 4K Sponza 48 尊雕像实时压测（363.1 FPS）与原生 C++20 PBRT-v4 双场景实测（等 RMSE 10.21x、等 FLIP 3.97x，且在玉龙与盲测翡翠兔上双指标全面超越官方查表 LUT）验证。",
     contact_lbl: "技术交流与实测评估：",
-    cta_slider: "拖动无损对比滑块", cta_charts: "查看 4K 帧率与收敛曲线", cta_csv: "下载原始帧时间 CSV",
+    cta_slider: "拖动无损对比滑块", cta_charts: "查看 4K 帧率与收敛曲线", cta_csv: "下载原始帧时间 CSV", cta_blind: "自带资产盲测验真",
     kpi1_l: "查找表额外显存", kpi1_s: "零查找表纹理、零全屏模糊 RT（彻底省去 64 MB 屏幕空间缓冲）。",
     kpi2_l: "真 4K · 48 尊雕像实时", kpi2_s: "RTX 4090 Laptop 整帧 2.75 ms，快于 2-Pass SSSS 1.75x、RW 64-spp 4.49x。",
     kpi3_l: "离线 PBRT-v4 等误差加速", kpi3_s: "等 RMSE 10.21x（5.11s vs 52.16s）、等 FLIP 3.97x；玉龙与盲测翡翠兔双指标全面胜出官方 LUT。",
@@ -540,9 +552,10 @@ const I18N = {
     s1_desc: "直接在无损 PNG 原图上左右拖动对比，不受视频压缩干扰。覆盖真 4K Sponza 48 雕像、PBRT-v4 玉龙（含 400% 龙角放大与 NVIDIA FLIP 热力图）及盲测翡翠兔。",
     tab_sponza: "实时真 4K · Sponza 48 雕像", tab_dragon: "PBRT-v4 · 玉龙 (等时 5s)", tab_bunny: "PBRT-v4 · 盲测翡翠兔 (等时 3s)",
     drag_tip: "提示：", drag_tip_desc: "按住画面任意位置左右拖动即可实时对比像素。",
-    s2_kicker: "02 · 实时 + 离线双轨效果演示", s2_title: "双轨 1080p60 极速预览与 4K60 视频源",
+    s2_kicker: "02 · 实时 + 离线双轨效果演示", s2_title: "双轨 1080p60 效果演示",
     s2_desc: "前半段（0:00–0:10）：Sponza 神殿 48 尊异质半透明雕塑真 4K 实拍；后半段（0:10–0:32）：原生 C++20 PBRT-v4 等时间收敛过程、400% 龙角放大与 NVIDIA FLIP 误差图。",
-    v_local: "内置 1080p60 预览",
+    v_local: "内置 1080p60 演示",
+    v_note: "内置 1080p60 H.264 实拍演示（31.3 s）· 无损原图请直接在上方无损滑块中逐像素查看。",
     s3_kicker: "03 · 硬件性能与收敛曲线", s3_title: "4K 帧时间实测与 PBRT-v4 误差收敛曲线",
     s3_desc: "点击任意图表可全屏放大查看；5 种实时模式的原始逐帧硬件耗时 CSV 开放下载复核。",
     fig1_cap: "图 1：RTX 4090 Laptop 真 4K (3840x2160) Sponza 48 雕像无锁帧实测。整帧均值稳定在 2.75 ms（363.1 FPS，1% Low 265.3）且 0 KB 额外显存。",
@@ -551,8 +564,8 @@ const I18N = {
     s4_kicker: "04 · 跨引擎效果与核心特性", s4_title: "多引擎实测汇总与数值保障",
     s4_desc: "在实时光栅管线与离线路径追踪器上均保持一致的零查找表吞吐与无噪画质优势。",
     prop_h: "核心特性", th_prop: "指标", th_val: "实测结果", eng_h: "跨引擎实测汇总 (RTX 4090)",
-    eval_title: "实测评估与联系：",
-    eval_body: "核心解析表达式暂不公开。如需对自定义资产进行现场连线实测或 NDA 黑盒评估，请直接联系：",
+    eval_title: "自带资产盲测验真与联系：",
+    eval_body: "核心解析表达式暂不公开。如对测试口径有疑虑，欢迎发来任意自定义 .pbrt / .obj 场景与光学参数，我们可在同机同口径下运行原版 PBRT-v4 与本方案，直接回传线性 EXR 原图、耗时日志与 NVIDIA FLIP 误差图供独立复核（亦支持企业/引擎团队在 NDA 下进行受控评估）。联系邮箱：",
   },
 };
 
@@ -677,6 +690,10 @@ function applyConfig() {
   document.getElementById("emailText").textContent = SITE_CONFIG.contactEmail;
   const el = document.getElementById("emailLink");
   if (el) el.href = "mailto:" + SITE_CONFIG.contactEmail;
+  const ytBtn = document.querySelector("[data-vsrc='youtube']");
+  const biliBtn = document.querySelector("[data-vsrc='bilibili']");
+  if (ytBtn) ytBtn.style.display = SITE_CONFIG.youtubeId ? "" : "none";
+  if (biliBtn) biliBtn.style.display = SITE_CONFIG.bilibiliBvid ? "" : "none";
 }
 
 function setSliderPos(pct) {
